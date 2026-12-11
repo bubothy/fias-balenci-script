@@ -388,6 +388,7 @@ local function applyHitbox(size)
     return true
 end
 
+local function drawOnly() local ch = getChar(); if not ch then return end; local root = ch:FindFirstChild("HumanoidRootPart"); if not root then return end; for _, b in ipairs(hitbox.boxes) do if b.Parent and b.Adornee == root then return end end; local ok, box = pcall(function() local item = Instance.new("BoxHandleAdornment"); item.Name = "BalenciBox"; item.Adornee = root; item.AlwaysOnTop = true; item.ZIndex = 5; item.Transparency = 0.6; item.Color3 = pal().accent; item.Size = root.Size; item.Parent = ch; return item end); if ok and box then hitbox.boxes[#hitbox.boxes + 1] = box end end
 local headSaved = {}
 local function applyHeadless(on)
     local ch = getChar()
@@ -1121,7 +1122,7 @@ local function buildUI()
 
     local gui = mk("ScreenGui", { Name = "BalenciGui", ResetOnSpawn = false, IgnoreGuiInset = true, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 50 }, parent)
     ui.gui = gui
-    local scale = mk("UIScale", { Scale = 1 }, gui)
+    local holder = mk("Frame", { Name = "Holder", Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1 }, gui); local scale = mk("UIScale", { Scale = 1 }, holder); ui.holder = holder
     ui.scale = scale
     local function fit()
         local v = screenSize()
@@ -1130,7 +1131,7 @@ local function buildUI()
     fit()
     bind(UIS.InputChanged, fit)
 
-    local panel = mk("Frame", { Name = "Panel", Size = UDim2.new(0, 320, 0, 420), Position = UDim2.new(0, 16, 0, 90), BackgroundColor3 = pal().panel, BorderSizePixel = 0, ClipsDescendants = true, Active = true }, gui)
+    local panel = mk("Frame", { Name = "Panel", Size = UDim2.new(0, 320, 0, 420), Position = UDim2.new(0, 16, 0, 90), BackgroundColor3 = pal().panel, BorderSizePixel = 0, ClipsDescendants = true, Active = true }, holder)
     round(panel, 10)
     local panelStroke = mk("UIStroke", { Color = pal().line, Thickness = 1 }, panel)
     ui.panel = panel
@@ -1186,7 +1187,7 @@ local function buildUI()
     local toastLabel = mk("TextLabel", { Size = UDim2.new(1, -16, 0, 14), Position = UDim2.new(0, 8, 1, -20), BackgroundTransparency = 1, Text = "", TextColor3 = pal().ok, Font = Enum.Font.GothamMedium, TextSize = 9, Visible = false, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd }, panel)
     ui.toast = toastLabel
 
-    local toggleBtn = mk("TextButton", { Name = "BalenciToggle", Size = UDim2.new(0, 46, 0, 46), Position = UDim2.new(0, 16, 0, 30), BackgroundColor3 = pal().accent, BorderSizePixel = 0, Text = "B", TextColor3 = pal().bg, Font = Enum.Font.GothamBold, TextSize = 18, AutoButtonColor = false, Visible = cfg.toggleVisible }, gui)
+    local toggleBtn = mk("TextButton", { Name = "BalenciToggle", Size = UDim2.new(0, 46, 0, 46), Position = UDim2.new(0, 16, 0, 30), BackgroundColor3 = pal().accent, BorderSizePixel = 0, Text = "B", TextColor3 = pal().bg, Font = Enum.Font.GothamBold, TextSize = 18, AutoButtonColor = false, Visible = cfg.toggleVisible }, holder)
     round(toggleBtn, 23)
     edge(toggleBtn, pal().line)
     ui.toggleButton = toggleBtn
@@ -1315,7 +1316,7 @@ local function mainTick()
             applyHitbox(tonumber(cfg.hitboxSize) or 8)
         end
     else
-        restoreHitbox()
+        if next(hitbox.saved) ~= nil then restoreHitbox() end; if cfg.showHitbox then drawOnly() else dropBoxes() end
     end
     if cfg.headless and not applyHeadless(true) then blocked("headless", "character head") end
     if cfg.loopSpeed and hum then pcall(function() hum.WalkSpeed = tonumber(cfg.loopSpeedValue) or 16 end) end
